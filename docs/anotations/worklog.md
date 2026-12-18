@@ -47,3 +47,12 @@ Pedido esclarecido pelo usuário: manter o processo do servidor ID11/nome Magalu
 ## 2026-11-17 — correção do alvo PM2 (D005)
 
 O usuário esclareceu que ID11 e /home/desenvolvedor eram exemplo de outro servidor. Reconhecida interpretação errada do agente. Corrigidos cwd/script do ecosystem para /home/sandbox/MagaLu-To-DB-Order, Bun absoluto conferido em /home/kelvin/.bun/bin/bun e removidos logs com caminhos inexistentes. Mantida agenda de duas horas e política de falhas. README e continuidade corrigidos; D004 marcada substituída, histórico preservado. Validação por carregamento local do CJS e verificação dos campos, sem iniciar PM2 nem realizar sincronização. Nenhuma configuração de serviço externo foi alterada.
+
+## 2026-12-18 — diagnóstico do 422 em bun start
+
+Reprodução por GET da consulta original e de consultas sem filtros. As três empresas retornaram 422, details com location header, field X-Tenant-Id, slug missing. Na Jaupesca o envio explícito do tenant do token e o envio do UUID também falharam. Nenhum cabeçalho especulativo incorporado. Tokens com mesmo tenant GENPUB e escopo de leitura de pedidos. Consentimento incorreto é hipótese. Cliente agora registra empresa, offset, indicação de consentimento para esse erro e Request ID validado, sem corpo bruto ou stack minificada. Revisão separada concordou com a limitação externa.
+
+GET sem datas às 19:01:31 UTC, IDs para suporte Magalu
+- jaupesca aff3177b-b007-42b3-bfb6-6c912780e406
+- ltsports 0a68b79b-1226-4104-9940-c0e408bf1af6
+- jaufishing cc1a34a4-31ca-4ec8-adc2-ab5ce3e95d8e

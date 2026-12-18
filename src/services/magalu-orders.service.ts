@@ -1,6 +1,26 @@
 import type { GetListPedidosQueryParameters, GetListPedidosResponse } from "@refigure/magalu-api";
 import type { TokenManager } from "./token-manager.service";
 
+export class MagaluValidationError extends Error {}
+
+async function validationError(response: Response, company: string, offset?: number) {
+    // Reconhecer apenas o erro conhecido. O corpo pode conter dados sensíveis.
+    const body = await response.json().catch(() => null) as { details?: unknown } | null;
+    const missingTenant = Array.isArray(body?.details) && body.details.some(detail =>
+        detail?.location === "header" && detail.slug === "missing" &&
+        typeof detail.field === "string" && detail.field.toLowerCase() === "x-tenant-id"
+    );
+    const requestId = response.headers.get("x-request-id");
+    const reference = requestId && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(requestId)
+        ? ` Request ID: ${requestId}.` : "";
+    const hint = missingTenant
+        ? " X-Tenant-Id ausente no serviço de pedidos. Confira se a integração no JP Token Manager foi autorizada para a organização da loja (choose_tenants=true)."
+        : "";
+    return new MagaluValidationError(
+        `[${company}] Offset ${offset ?? 0}: Magalu: request failed with status 422.${hint}${reference}`
+    );
+}
+
 /** Mantém rota e tipos da biblioteca; 403 não solicita refresh. */
 export class MagaluOrdersClient {
     constructor(private readonly tokens: TokenManager, private readonly company: string,
@@ -22,6 +42,7 @@ export class MagaluOrdersClient {
                 try { return await response.json() as GetListPedidosResponse; }
                 catch { throw new Error("Magalu: resposta JSON inválida."); }
             }
+            if (response.status === 422) throw await validationError(response, this.company, parameters._offset);
             await response.body?.cancel();
             if (response.status === 401 && attempt === 0) {
                 await this.tokens.refresh(this.company, token);

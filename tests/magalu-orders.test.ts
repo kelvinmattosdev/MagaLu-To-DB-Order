@@ -74,3 +74,27 @@ test("serializes the same update window on each page and after 401 recovery", as
     }
     expect(new URL(f.calls[2]!.url).searchParams.get("_offset")).toBe("50");
 });
+
+test("422 identifies missing tenant without exposing the response or refreshing", async () => {
+    const requestId = "11111111-2222-3333-4444-555555555555";
+    const tokens = {getToken: () => "synthetic"} as unknown as TokenManager;
+    const client = new MagaluOrdersClient(tokens, "jaupesca", async () => Response.json({
+        details: [{field: "X-Tenant-Id", location: "header", slug: "missing", message: "secret"}],
+    }, {status: 422, headers: {"x-request-id": requestId}}));
+    const error = await client.getListPedidos({_offset: 50}).catch(e => e);
+    expect(error.message).toContain("[jaupesca] Offset 50");
+    expect(error.message).toContain("X-Tenant-Id");
+    expect(error.message).toContain(requestId);
+    expect(error.message).not.toContain("secret");
+});
+
+test.each(["invalid JSON", '{"details":[null,{"field":"other","slug":"missing"}]}'])(
+    "other 422 errors stay generic and omit untrusted fields", async body => {
+        const tokens = {getToken: () => "synthetic"} as unknown as TokenManager;
+        const client = new MagaluOrdersClient(tokens, "ltsports", async () =>
+            new Response(body, {status: 422, headers: {"x-request-id": "sensitive"}}));
+        await expect(client.getListPedidos({})).rejects.toThrow(
+            /^\[ltsports\] Offset 0: Magalu: request failed with status 422\.$/
+        );
+    }
+);

@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import { persistMagaluApiResponse, poolMagalu } from "./services/database.service";
 import { TokenManager, TokenManagerError } from "./services/token-manager.service";
-import { MagaluOrdersClient } from "./services/magalu-orders.service";
+import { MagaluOrdersClient, MagaluValidationError } from "./services/magalu-orders.service";
 import { tokenManagerConfig } from "./config/config";
 import { createSyncWindow } from "./config/sync-window";
 
@@ -34,6 +34,7 @@ const RETRY_BASE_DELAY_MS = 2_000;
 const sleep = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
 function isRetriableMagaluRequestError(error: unknown): boolean {
+    if (error instanceof MagaluValidationError) return false;
     if (error instanceof TokenManagerError || (error instanceof Error && error.message.startsWith("Token Manager:"))) return false;
     if (!(error instanceof Error)) return true;
 
@@ -170,7 +171,8 @@ async function getOrdersPageWithRetry(
         }
     }
     catch (error) {
-        console.error(error);
+        if (error instanceof MagaluValidationError) console.error("\n" + error.message);
+        else console.error(error);
         exitCode = 1;
     }
     finally {

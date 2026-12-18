@@ -14,3 +14,11 @@ Não há serviços/jobs próprios ativos, nem commit, push, deploy ou reinício.
 
 
 Última correção operacional (D005, prevalece sobre D004): usuário confirmou KVM8, /home/sandbox/MagaLu-To-DB-Order. O exemplo ID11 e /home/desenvolvedor era de outro servidor. Ecosystem local corrigido para cwd/script desta raiz, Bun /home/kelvin/.bun/bin/bun, logs padrão do usuário e cron 0 */2 * * *. Nome Magalu-To-DB-Orders. Próxima ação do operador: bun run build, pm2 start ecosystem.config.cjs, pm2 save; se já existe com esse nome no alvo, reaplicar via pm2 restart ecosystem.config.cjs --only Magalu-To-DB-Orders. Nenhum PM2 iniciado pelo agente. Não reutilizar ID11 do exemplo.
+
+## 2026-12-18 — HTTP 422 na listagem de pedidos
+
+A sincronização segue bloqueada. O serviço Magalu acusa X-Tenant-Id ausente nas três empresas. Os três tokens têm o mesmo tenant GENPUB. Conferir o consentimento OAuth por organização no JP Token Manager (choose_tenants=true). Se correto, acionar o Magalu com os Request IDs do worklog. Não inferir o identificador da loja pelo nome da empresa nem forçar refresh. O build local foi regenerado com diagnóstico específico.
+
+## 2026-12-18 19:12 UTC — reteste após atualização das chaves
+
+O bloqueio HTTP 422 anterior deixou de ocorrer nas três empresas. Os tokens agora identificam três tenants distintos, todos GENPUB. O prefixo por si só não indica erro. Consultas reais aprovadas, sem executar persistência no PostgreSQL. Ver validation.md.

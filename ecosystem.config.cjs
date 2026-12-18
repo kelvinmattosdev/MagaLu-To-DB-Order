@@ -1,21 +1,16 @@
 module.exports = {
-    apps: [
-        {
-            name: "Magalu-To-DB-Order",
-
-            cwd: "/home/sandbox/MagaLu-To-DB-Order",
-            script: "/home/sandbox/MagaLu-To-DB-Order/build/index.js",
-            interpreter: "/home/kelvin/.bun/bin/bun",
-            exec_mode: "fork",
-
-            cron_restart: "0 */2 * * *",
-
-            autorestart: true,
-            exp_backoff_restart_delay: 1_000,
-            stop_exit_codes: [0],
-            max_restarts: 10,
-
-            time: true
-        }
-    ]
+  apps: [
+    {
+      name: 'Magalu-To-DB',
+      cwd: __dirname,
+      script: './build/index.js',
+      interpreter: process.env.BUN_BIN || 'bun',
+      exec_mode: 'fork',
+      instances: 1,
+      // Horas pares, todos os dias, no fuso do servidor.
+      cron_restart: '0 */2 * * *',
+      autorestart: false,
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+    },
+  ],
 };

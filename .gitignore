@@ -35,5 +35,5 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # DESENCESSAURO
 build/
-
+build_v1/
 ecosystem.config.cjs

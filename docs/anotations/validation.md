@@ -50,3 +50,14 @@ Versão atual dos arquivos alterados nesta fatia (demais fontes permanecem nos h
 73e729df17baa52522d4dad146b26eef24f9b410938151b0f2d233eb0f25a02d  tests/sync-window.test.ts
 0b9ecc67c8321fa91812fafdb73726ef4d1eb638b0c4da26f1e298d6a9594698  tests/magalu-orders.test.ts
 ```
+
+## 2026-12-18 — 422 de tenant
+
+- bun --no-env-file test ./tests — 48 passaram, 0 falhas.
+- bun --no-env-file node_modules/typescript/bin/tsc --noEmit e bun --no-env-file build src/index.ts --outdir build --target bun --minify — passaram.
+- Cliente atualizado em GET real Jaupesca — diagnóstico confirmado, HTTP 422 persiste. Request ID b450f126-ebe8-4fac-86e1-54c1359d80dd.
+- Sem execução da sincronização, gravação no banco, refresh ou alteração de consentimento.
+
+## 2026-12-18 19:12 UTC — reteste após atualização das chaves pelo usuário
+
+Cliente real com janela de sete dias até 19:12:06.388Z. Oito GETs de pedidos com HTTP 200. Jaupesca retornou 50, 50, 50 e 39 pedidos nos offsets 0 a 150, LTSports retornou 9 e 0, Jaufishing retornou 7 e 0. Total observado de 205 registros. Três tenants distintos, todos GENPUB. Sem refresh, execução do entrypoint ou gravação no banco.

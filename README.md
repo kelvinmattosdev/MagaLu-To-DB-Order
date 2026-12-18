@@ -241,6 +241,7 @@ A configuração habilita reinício automático após falhas, com espera progres
 | Variável de ambiente não localizada | Preencha `JP_API_KEY`, `DB_MAGALU_URL` e `DB_MAGALU_SCHEMA` no `.env` ou no ambiente do processo. |
 | Tokens não encontrados | Confira empresas, provedor `magalu`, integrações permitidas pela chave e ausência de duplicatas. |
 | Falha de autenticação na API | Confira whitelist, validade e permissões de `JP_API_KEY` e o estado da integração no gerenciador. |
+| HTTP 422 com `X-Tenant-Id` ausente | Confira o consentimento de cada integração no JP Token Manager. O [OAuth do Magalu](https://developers.magalu.com/docs/first-steps/create-an-application/authentication-authorization/index.html) exige `choose_tenants=true` para selecionar a organização da loja. Se a organização já estiver correta, encaminhe o Request ID e o horário ao suporte Magalu. |
 | Erro de conexão com PostgreSQL | Confira as URLs de conexão, o acesso de rede e as permissões do usuário. |
 | Tabela, coluna ou restrição ausente | Compare a estrutura do banco com as consultas de `database.service.ts`. |
 | PM2 não encontra o script ou o Bun | Gere o build, ajuste os caminhos do arquivo de configuração e confira o `PATH` do PM2. |
